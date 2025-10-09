@@ -1,0 +1,45 @@
+<svg width="400" height="250" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="250" rx="12" fill="url(#gradient4)"/>
+  <defs>
+    <linearGradient id="gradient4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e8f5e8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#c8e6c9;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Nature elements -->
+  <path d="M50 200 Q100 180 150 200 Q200 220 250 200 Q300 180 350 200" stroke="#4caf50" stroke-width="3" fill="none" opacity="0.6"/>
+  
+  <!-- Leaves -->
+  <ellipse cx="80" cy="50" rx="15" ry="8" fill="#4caf50" opacity="0.7" transform="rotate(45 80 50)"/>
+  <ellipse cx="320" cy="60" rx="12" ry="6" fill="#4caf50" opacity="0.7" transform="rotate(-30 320 60)"/>
+  <ellipse cx="350" cy="40" rx="10" ry="5" fill="#4caf50" opacity="0.7" transform="rotate(60 350 40)"/>
+  
+  <!-- Title -->
+  <text x="200" y="80" text-anchor="middle" fill="#2e7d32" font-family="serif" font-size="24" font-weight="bold">
+    Nature Spa
+  </text>
+  
+  <!-- Subtitle -->
+  <text x="200" y="105" text-anchor="middle" fill="#388e3c" font-family="serif" font-size="14">
+    Natural Wellness Gift Card
+  </text>
+  
+  <!-- Decorative branch -->
+  <path d="M120 130 Q160 125 200 130 Q240 135 280 130" stroke="#4caf50" stroke-width="2" fill="none"/>
+  <circle cx="140" cy="128" r="2" fill="#4caf50"/>
+  <circle cx="180" cy="127" r="2" fill="#4caf50"/>
+  <circle cx="220" cy="128" r="2" fill="#4caf50"/>
+  <circle cx="260" cy="129" r="2" fill="#4caf50"/>
+  
+  <!-- Amount placeholder -->
+  <rect x="150" y="150" width="100" height="40" rx="20" fill="#ffffff" stroke="#4caf50" stroke-width="2"/>
+  <text x="200" y="175" text-anchor="middle" fill="#2e7d32" font-family="sans-serif" font-size="16" font-weight="500">
+    $XX.XX
+  </text>
+  
+  <!-- Footer text -->
+  <text x="200" y="220" text-anchor="middle" fill="#388e3c" font-family="serif" font-size="12">
+    Inspired by nature's tranquility
+  </text>
+</svg>

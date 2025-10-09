@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model gift_card_category {
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String                @unique @db.VarChar(255)
+  category_image String                @db.VarChar(255)
+  sort_order     Int
+  is_active      Boolean               @default(true)
+  created_at     DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime              @default(now()) @db.Timestamptz(6)
+  inventory      gift_card_inventory[]
+
+  @@map("gift_card_categories")
+}
+
+model gift_card_inventory {
+  id          String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  category_id String             @db.Uuid
+  image_url   String?            @db.VarChar(255)
+  created_at  DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime           @default(now()) @db.Timestamptz(6)
+  theme       String?            @db.VarChar(255)
+  sort_order  Int                @default(0)
+  name        String             @db.VarChar(255)
+  category    gift_card_category @relation(fields: [category_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  gift_cards  gift_card[]
+
+  @@map("gift_card_inventory")
+}
+
+model gift_card {
+  id               String               @id @default(cuid())
+  organizationId   String?
+  code             String               @unique @db.VarChar(16)
+  amount           Decimal              @db.Decimal(10, 2)
+  balance          Decimal              @db.Decimal(10, 2)
+  recipientName    String               @map("recipient_name") @db.VarChar(255)
+  recipientEmail   String               @map("recipient_email") @db.VarChar(255)
+  recipientPhone   String?              @map("recipient_phone") @db.VarChar(20)
+  senderName       String               @map("sender_name") @db.VarChar(255)
+  senderEmail      String?              @map("sender_email") @db.VarChar(255)
+  senderPhone      String?              @map("sender_phone") @db.VarChar(20)
+  sendCopyToSender Boolean              @default(false) @map("send_copy_to_sender")
+  personalMessage  String?              @map("personal_message")
+  paymentIntentId  String               @map("payment_intent_id") @db.VarChar(255)
+  status           String               @default("pending") @db.VarChar(50)
+  createdAt        DateTime             @default(now()) @map("created_at")
+  expiresAt        DateTime             @default(dbgenerated("(now() + '1 year'::interval)")) @map("expires_at")
+  sendScheduleTime DateTime?            @map("send_schedule_time") @db.Timestamptz(6)
+  giftCardUrl      String?              @map("gift_card_url") @db.VarChar(500)
+  inventory_id     String?              @db.Uuid
+  emailOpenedAt    DateTime?            @map("email_opened_at") @db.Timestamptz(6)
+  emailOpenCount   Int                  @default(0) @map("email_open_count")
+  smsClickedAt     DateTime?            @map("sms_clicked_at") @db.Timestamptz(6)
+  smsClickCount    Int                  @default(0) @map("sms_click_count")
+  deliveryLogs     DeliveryLog[]
+  inventory        gift_card_inventory? @relation(fields: [inventory_id], references: [id])
+  Organization     Organization?        @relation(fields: [organizationId], references: [id])
+  transactions     Transaction[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([code])
+  @@map("gift_cards")
+}
+
+model Organization {
+  id                     String         @id @default(cuid())
+  name                   String         @db.VarChar(255)
+  email                  String         @unique @db.VarChar(255)  
+  address                String?        @db.VarChar(255)         
+  logo_url               String?        @db.VarChar(255)
+  phone                  String?        @db.VarChar(20)
+  sms_phone              String?        @db.VarChar(20)
+  created_at             DateTime       @default(now()) @db.Timestamptz(6)
+  stripe_publishable_key String?        @db.VarChar(255)
+  stripe_secret_key      String?        @db.VarChar(255)
+  stripe_webhook_secret  String?        @db.VarChar(255)
+  User                   User[]
+  gift_cards             gift_card[]
+  waiting_list           waiting_list[]
+
+  @@map("Organization")
+}
+
+model User {
+  id             String        @id
+  clerkId        String        @unique
+  email          String        @unique
+  firstName      String?
+  lastName       String?
+  profileImage   String?
+  organizationId String?
+  role           UserRole      @default(MEMBER)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime
+  Organization   Organization? @relation(fields: [organizationId], references: [id])
+}
+
+model customers {
+  id         String   @id @default(cuid())
+  first_name String   @db.VarChar(100)
+  last_name  String   @db.VarChar(100)
+  email      String   @unique @db.VarChar(255)
+  phone      String?  @db.VarChar(20)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([email])
+}
+
+model waiting_list {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  email          String       @db.VarChar(255)
+  first_name     String?      @db.VarChar(100)
+  last_name      String?      @db.VarChar(100)
+  created_at     DateTime     @default(now()) @db.Timestamptz(6)
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([email])
+}
+
+model Transaction {
+  id                    String    @id @default(cuid())
+  giftCardId            String    @map("gift_card_id")
+  stripePaymentIntentId String    @map("stripe_payment_intent_id") @db.VarChar(255)
+  amount                Decimal   @db.Decimal(10, 2)
+  currency              String    @default("USD") @db.VarChar(3)
+  status                String    @db.VarChar(50)
+  createdAt             DateTime  @default(now()) @map("created_at")
+  giftCard              gift_card @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+
+  @@index([giftCardId])
+  @@index([status])
+  @@map("transactions")
+}
+
+model DeliveryLog {
+  id            String         @id @default(cuid())
+  giftCardId    String         @map("gift_card_id")
+  attemptCount  Int            @default(1) @map("attempt_count")
+  errorMessage  String?        @map("error_message")
+  externalId    String?        @map("external_id") @db.VarChar(255)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  lastAttemptAt DateTime       @default(now()) @map("last_attempt_at")
+  deliveryType  DeliveryType   @map("delivery_type")
+  status        DeliveryStatus
+  giftCard      gift_card      @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+
+  @@index([giftCardId])
+  @@index([status])
+  @@map("delivery_logs")
+}
+
+enum DeliveryType {
+  email
+  sms
+}
+
+enum DeliveryStatus {
+  pending
+  sent
+  failed
+  retry
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  MEMBER
+}
