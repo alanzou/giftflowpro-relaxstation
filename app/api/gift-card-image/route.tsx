@@ -196,28 +196,44 @@ export async function GET(request: NextRequest) {
          ? {}
          : { background: backgroundStyle };
 
-      const messageText =
-         giftCard.personalMessage && giftCard.personalMessage.trim().length > 0
-            ? `
-
-Message: "${giftCard.personalMessage.trim()}"`
-            : '';
-
       const amountText = `$${giftCard.amount.toString()}`;
 
-      const giftCardText = `From: ${giftCard.senderName || 'Anonymous Sender'}
-ID: ${formattedCode}
-Expiration: ${expirationDate}
-${messageText}`;
+      const trimmedMessage =
+         giftCard.personalMessage && giftCard.personalMessage.trim().length > 0
+            ? giftCard.personalMessage.trim()
+            : '';
+
+      const giftCardLines = [
+         `From: ${giftCard.senderName || 'Anonymous Sender'}`,
+         `ID: ${formattedCode}`,
+         `Expiration: ${expirationDate}`,
+      ];
+
+      if (trimmedMessage) {
+         giftCardLines.push(`Message: "${trimmedMessage}"`);
+      }
+
+      const giftCardText = giftCardLines.join('\n');
 
       // Build organization info text dynamically from database
       const orgName = giftCard.Organization?.name || 'Gift Card Service';
       const orgAddress = giftCard.Organization?.address?.trim();
       const orgPhone = (giftCard.Organization?.phone || giftCard.Organization?.sms_phone)?.trim();
 
-      const orgInfoText = `At ${orgName}
+      const orgInfoLines = [`At ${orgName}`];
 
-${orgAddress ? orgAddress + '\n' : ''}${orgPhone ?? ''}`;
+      if (orgAddress) {
+         orgInfoLines.push(orgAddress);
+      }
+
+      if (orgPhone) {
+         orgInfoLines.push(orgPhone);
+      }
+
+      const orgInfoText = orgInfoLines.join('\n');
+
+      const textColumnWidth = isBackgroundImage ? '58%' : '100%';
+      const textColumnMaxWidth = isBackgroundImage ? '560px' : '100%';
 
       return new ImageResponse(
          (
@@ -283,7 +299,6 @@ ${orgAddress ? orgAddress + '\n' : ''}${orgPhone ?? ''}`;
                      color: '#000',
                      fontSize: '24px',
                      lineHeight: '1.6',
-                     whiteSpace: 'pre-line',
                      textShadow: isBackgroundImage
                         ? '0 1px 2px rgba(0,0,0,0.25)'
                         : 'none',
@@ -291,20 +306,42 @@ ${orgAddress ? orgAddress + '\n' : ''}${orgPhone ?? ''}`;
                >
                   <div
                      style={{
-                        fontSize: '56px',
-                        fontWeight: 700,
-                        lineHeight: '1.1',
-                        marginBottom: '16px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '16px',
+                        width: textColumnWidth,
+                        maxWidth: textColumnMaxWidth,
+                        overflowWrap: 'break-word',
+                        wordBreak: 'break-word',
                      }}
                   >
-                     {amountText}
+                     <div
+                        style={{
+                           fontSize: '56px',
+                           fontWeight: 700,
+                           lineHeight: '1.1',
+                        }}
+                     >
+                        {amountText}
+                     </div>
+                     <div
+                        style={{
+                           whiteSpace: 'pre-line',
+                        }}
+                     >
+                        {giftCardText}
+                     </div>
                   </div>
-                  <div>{giftCardText}</div>
                   <div
                      style={{
+                        width: textColumnWidth,
+                        maxWidth: textColumnMaxWidth,
+                        marginTop: 'auto',
                         fontSize: '18px',
                         lineHeight: '1.5',
-                        marginTop: '18px',
+                        whiteSpace: 'pre-line',
+                        overflowWrap: 'break-word',
+                        wordBreak: 'break-word',
                      }}
                   >
                      {orgInfoText}
