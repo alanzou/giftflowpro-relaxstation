@@ -2,13 +2,14 @@
    "name": "demo-giftflowpro",
    "version": "0.1.0",
    "private": true,
-   "scripts": {
+  "scripts": {
       "dev": "next dev --turbopack",
       "build": "npx prisma generate && next build --turbopack",
       "start": "next start",
       "lint": "eslint",
-      "db:seed": "tsx prisma/seed.ts"
-   },
+      "db:seed": "tsx prisma/seed.ts",
+      "test:email": "tsx scripts/test-email.ts"
+  },
    "dependencies": {
       "@hookform/resolvers": "^5.2.2",
       "@prisma/client": "6.16.2",

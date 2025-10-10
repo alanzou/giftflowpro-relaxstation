@@ -30,6 +30,8 @@ export interface GiftCardCreationResult {
     recipientEmail: string;
     recipientPhone?: string;
     senderName: string;
+    senderEmail?: string;
+    senderPhone?: string;
     personalMessage?: string;
     paymentIntentId: string;
     createdAt: Date;

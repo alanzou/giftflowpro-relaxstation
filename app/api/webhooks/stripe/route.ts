@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { PaymentService } from '@/lib/payment/payment-service';
 import { GiftCardService } from '@/lib/gift-card/gift-card-service';
 import { NotificationService } from '@/lib/services/notification';
+import { AwsQueueService } from '@/lib/services/aws-queue';
 import prisma from '@/lib/db';
 import Stripe from 'stripe';
 import { createSuccessResponse } from '@/lib/utils/api-middleware';
@@ -275,6 +276,9 @@ async function handleCheckoutSessionCompleted(
          fieldsToUpdate: Object.keys(updateData),
       });
 
+      // AWS SQS publish happens after the gift card record is updated (see below),
+      // to ensure we include the final code and persisted values.
+
       // Update the existing gift card with all available data
       const updatedGiftCard = await prisma.gift_card.update({
          where: { id: giftCardId },
@@ -335,6 +339,27 @@ async function handleCheckoutSessionCompleted(
             notificationSkipped: 'Already notified during creation',
          }
       );
+
+      const storeId = process.env.SPAXZS_STORE_ID ? Number(process.env.SPAXZS_STORE_ID) : null;
+      // Publish gift card information to AWS SQS (non-blocking)
+      try {
+         await AwsQueueService.sendGiftCardInfo({
+            id: updatedGiftCard.id,
+            code: updatedGiftCard.code,
+            storeId: storeId,
+            amount: Number(updatedGiftCard.amount),
+            recipientName: updatedGiftCard.recipientName || undefined,
+            recipientEmail: updatedGiftCard.recipientEmail || undefined,
+            recipientPhone: updatedGiftCard.recipientPhone || undefined,
+            senderName: updatedGiftCard.senderName || undefined,
+            personalMessage: updatedGiftCard.personalMessage || undefined,
+            paymentIntentId: updatedGiftCard.paymentIntentId || undefined,
+            createdAt: updatedGiftCard.createdAt,
+            organizationId: process.env.ORGANIZATION_ID || null,
+         });
+      } catch (queueError) {
+         console.error('❌ [AWS SQS] Failed to publish pre-existing gift card info:', queueError);
+      }
    } else {
       // Original flow for when no gift card ID was provided (backwards compatibility)
       console.log('🆕 [StripeWebhook] Creating gift card using original flow');
@@ -407,11 +432,33 @@ async function handleCheckoutSessionCompleted(
          giftCardData
       );
 
+
       console.log('✅ [StripeWebhook] Gift card created successfully:', {
          giftCardId: result.giftCard.id,
          giftCardCode: result.giftCard.code,
          amount: result.giftCard.amount,
       });
+      // Publish gift card information to AWS SQS (non-blocking)
+      try {
+         await AwsQueueService.sendGiftCardInfo({
+            id: result.giftCard.id,
+            code: result.giftCard.code,
+            amount: Number(result.giftCard.amount),
+            recipientName: result.giftCard.recipientName || undefined,
+            recipientEmail: result.giftCard.recipientEmail || undefined,
+            recipientPhone: result.giftCard.recipientPhone || undefined,
+            senderName: result.giftCard.senderName || undefined,
+            senderEmail: result.giftCard.senderEmail || undefined,
+            senderPhone: result.giftCard.senderPhone || undefined,
+            personalMessage: result.giftCard.personalMessage || undefined,
+            paymentIntentId: result.giftCard.paymentIntentId || undefined,
+            createdAt: result.giftCard.createdAt || new Date().toISOString(),
+            organizationId: process.env.ORGANIZATION_ID || null,
+         });
+      } catch (queueError) {
+         console.error('❌ [AWS SQS] Failed to publish gift card info:', queueError);
+      }
+      
    }
 
    console.log('📧 [StripeWebhook] Notification result:', {
