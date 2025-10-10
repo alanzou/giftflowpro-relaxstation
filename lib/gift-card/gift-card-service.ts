@@ -299,6 +299,8 @@ export class GiftCardService {
           recipientEmail: giftCard.recipientEmail,
           recipientPhone: giftCard.recipientPhone || undefined,
           senderName: giftCard.senderName,
+          senderEmail: giftCard.senderEmail || undefined,
+          senderPhone: giftCard.senderPhone || undefined,
           personalMessage: giftCard.personalMessage || undefined,
           paymentIntentId: giftCard.paymentIntentId,
           createdAt: giftCard.createdAt,
