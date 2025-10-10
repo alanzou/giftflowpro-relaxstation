@@ -352,6 +352,8 @@ async function handleCheckoutSessionCompleted(
             recipientEmail: updatedGiftCard.recipientEmail || undefined,
             recipientPhone: updatedGiftCard.recipientPhone || undefined,
             senderName: updatedGiftCard.senderName || undefined,
+            senderEmail: updatedGiftCard.senderEmail || undefined,
+            senderPhone: updatedGiftCard.senderPhone || undefined,
             personalMessage: updatedGiftCard.personalMessage || undefined,
             paymentIntentId: updatedGiftCard.paymentIntentId || undefined,
             createdAt: updatedGiftCard.createdAt,
