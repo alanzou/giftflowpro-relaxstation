@@ -10,19 +10,27 @@ import prisma from '@/lib/db';
 import { GiftCardService } from '@/lib/gift-card/gift-card-service';
 import { Prisma } from '@/lib/generated/prisma';
 
-const checkoutSchema = z.object({
-   amount: z.number().min(10).max(500),
-   recipientName: z.string().min(1).max(255),
-   recipientEmail: z.string().email().max(255),
-   recipientPhone: z.string().optional(),
-   senderName: z.string().min(1).max(255),
-   senderEmail: z.string().email().optional(),
-   senderPhone: z.string().optional(),
-   sendCopyToSender: z.boolean().optional().default(false),
-   personalMessage: z.string().max(500).optional(),
-   inventoryId: z.string().optional(),
-   sendScheduleTime: z.string().datetime().optional(),
-});
+const checkoutSchema = z
+   .object({
+      amount: z.number().min(10).max(500),
+      recipientName: z.string().min(1).max(255),
+      recipientEmail: z.string().email().max(255).optional(),
+      recipientPhone: z.string().optional(),
+      senderName: z.string().min(1).max(255),
+      senderEmail: z.string().email().optional(),
+      senderPhone: z.string().optional(),
+      sendCopyToSender: z.boolean().optional().default(false),
+      personalMessage: z.string().max(500).optional(),
+      inventoryId: z.string().optional(),
+      sendScheduleTime: z.string().datetime().optional(),
+   })
+   .refine(
+      (data) => Boolean(data.recipientEmail) || Boolean(data.recipientPhone),
+      {
+         message: 'At least one contact method (email or phone) is required',
+         path: ['recipientEmail'],
+      }
+   );
 
 async function handlePOST(request: NextRequest) {
    const body = await request.json();
@@ -88,12 +96,15 @@ async function handlePOST(request: NextRequest) {
          amount: validatedData.amount,
          balance: validatedData.amount,
          recipientName: validatedData.recipientName,
-         recipientEmail: validatedData.recipientEmail,
          senderName: validatedData.senderName,
          paymentIntentId: sessionResult.sessionId,
          status: 'pending',
       };
 
+      // Only include optional fields if provided
+      if (validatedData.recipientEmail) {
+         giftCardDbData.recipientEmail = validatedData.recipientEmail;
+      }
       if (validatedData.recipientPhone) {
          giftCardDbData.recipientPhone = validatedData.recipientPhone;
       }

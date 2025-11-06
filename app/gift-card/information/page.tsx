@@ -33,7 +33,7 @@ export default function GiftCardInformationPage() {
       state.recipientInfo?.phone || ''
    );
    const [deliveryMethods, setDeliveryMethods] = useState<('email' | 'sms')[]>(
-      state.recipientInfo?.deliveryMethods || ['email']
+      state.recipientInfo?.deliveryMethods || ['sms']
    );
 
    // Sender Information
@@ -119,10 +119,11 @@ export default function GiftCardInformationPage() {
    const isRecipientValid =
       recipientName.trim() &&
       deliveryMethods.length > 0 &&
-      (deliveryMethods.includes('email') ? recipientEmail.trim() : true) &&
+      // Email is optional even when selected
       (deliveryMethods.includes('sms') ? recipientPhone.trim() : true);
 
-   const isSenderValid = senderName.trim() && senderEmail.trim();
+// Sender email is optional; only sender name is required
+const isSenderValid = !!senderName.trim();
    const isValid = isRecipientValid && isSenderValid;
 
    return (
@@ -177,12 +178,12 @@ export default function GiftCardInformationPage() {
                   </CardHeader>
                   <CardContent className='space-y-4'>
                      <div>
-                        <Label htmlFor='recipient-name'>Full Name *</Label>
+                        <Label htmlFor='recipient-name'>Name *</Label>
                         <Input
                            id='recipient-name'
                            value={recipientName}
                            onChange={(e) => setRecipientName(e.target.value)}
-                           placeholder="Enter recipient's full name"
+                           placeholder="Enter recipient's name"
                            required
                         />
                      </div>
@@ -192,22 +193,7 @@ export default function GiftCardInformationPage() {
                            Delivery Method * (Select one or both)
                         </Label>
                         <div className='space-y-3'>
-                           <div className='flex items-center space-x-2'>
-                              <Checkbox
-                                 id='delivery-email'
-                                 checked={deliveryMethods.includes('email')}
-                                 onCheckedChange={() =>
-                                    toggleDeliveryMethod('email')
-                                 }
-                              />
-                              <Label
-                                 htmlFor='delivery-email'
-                                 className='flex items-center gap-2'
-                              >
-                                 <Mail className='w-4 h-4' />
-                                 Email
-                              </Label>
-                           </div>
+                           {/* Show SMS first */}
                            <div className='flex items-center space-x-2'>
                               <Checkbox
                                  id='delivery-sms'
@@ -224,26 +210,24 @@ export default function GiftCardInformationPage() {
                                  SMS
                               </Label>
                            </div>
+                           <div className='flex items-center space-x-2'>
+                              <Checkbox
+                                 id='delivery-email'
+                                 checked={deliveryMethods.includes('email')}
+                                 onCheckedChange={() =>
+                                    toggleDeliveryMethod('email')
+                                 }
+                              />
+                              <Label
+                                 htmlFor='delivery-email'
+                                 className='flex items-center gap-2'
+                              >
+                                 <Mail className='w-4 h-4' />
+                                 Email
+                              </Label>
+                           </div>
                         </div>
                      </div>
-
-                     {deliveryMethods.includes('email') && (
-                        <div>
-                           <Label htmlFor='recipient-email'>
-                              Email Address *
-                           </Label>
-                           <Input
-                              id='recipient-email'
-                              type='email'
-                              value={recipientEmail}
-                              onChange={(e) =>
-                                 setRecipientEmail(e.target.value)
-                              }
-                              placeholder='recipient@example.com'
-                              required
-                           />
-                        </div>
-                     )}
 
                      {deliveryMethods.includes('sms') && (
                         <div>
@@ -253,12 +237,31 @@ export default function GiftCardInformationPage() {
                            <Input
                               id='recipient-phone'
                               type='tel'
+                              inputMode='numeric'
+                              pattern='[0-9]*'
                               value={recipientPhone}
                               onChange={(e) =>
-                                 setRecipientPhone(e.target.value)
+                                 setRecipientPhone(e.target.value.replace(/\D/g, ''))
                               }
-                              placeholder='(555) 123-4567'
+                              placeholder='5551234567'
                               required
+                           />
+                        </div>
+                     )}
+
+                     {deliveryMethods.includes('email') && (
+                        <div>
+                           <Label htmlFor='recipient-email'>
+                              Email Address (Optional)
+                           </Label>
+                           <Input
+                              id='recipient-email'
+                              type='email'
+                              value={recipientEmail}
+                              onChange={(e) =>
+                                 setRecipientEmail(e.target.value)
+                              }
+                              placeholder='recipient@example.com'
                            />
                         </div>
                      )}
@@ -275,25 +278,24 @@ export default function GiftCardInformationPage() {
                   </CardHeader>
                   <CardContent className='space-y-4'>
                      <div>
-                        <Label htmlFor='sender-name'>Full Name *</Label>
+                        <Label htmlFor='sender-name'>Name *</Label>
                         <Input
                            id='sender-name'
                            value={senderName}
                            onChange={(e) => setSenderName(e.target.value)}
-                           placeholder='Enter your full name'
+                           placeholder='Enter your name'
                            required
                         />
                      </div>
 
                      <div>
-                        <Label htmlFor='sender-email'>Email Address *</Label>
+                        <Label htmlFor='sender-email'>Email Address (Optional)</Label>
                         <Input
                            id='sender-email'
                            type='email'
                            value={senderEmail}
                            onChange={(e) => setSenderEmail(e.target.value)}
                            placeholder='your@example.com'
-                           required
                         />
                      </div>
 
@@ -304,9 +306,13 @@ export default function GiftCardInformationPage() {
                         <Input
                            id='sender-phone'
                            type='tel'
+                           inputMode='numeric'
+                           pattern='[0-9]*'
                            value={senderPhone}
-                           onChange={(e) => setSenderPhone(e.target.value)}
-                           placeholder='(555) 123-4567'
+                           onChange={(e) =>
+                              setSenderPhone(e.target.value.replace(/\D/g, ''))
+                           }
+                           placeholder='5551234567'
                         />
                      </div>
                   </CardContent>

@@ -5,7 +5,7 @@ import { ErrorHandler, ErrorType, ErrorSeverity, AppError } from '../utils/error
 export interface GiftCardData {
   amount: number;
   recipientName: string;
-  recipientEmail: string;
+  recipientEmail?: string;
   recipientPhone?: string;
   senderName: string;
   senderEmail?: string;
@@ -140,14 +140,17 @@ export class GiftCardService {
       );
     }
 
-    if (!data.recipientEmail || !data.recipientEmail.includes('@')) {
+    // Require at least one contact method (email or phone)
+    const hasEmail = !!data.recipientEmail && data.recipientEmail.includes('@');
+    const hasPhone = !!data.recipientPhone && data.recipientPhone.trim().length > 0;
+    if (!hasEmail && !hasPhone) {
       throw new AppError(
-        'Valid recipient email is required',
+        'Provide at least one contact method: recipient email or phone',
         ErrorType.VALIDATION,
         ErrorSeverity.MEDIUM,
         400,
         true,
-        { recipientEmail: data.recipientEmail }
+        { recipientEmail: data.recipientEmail, recipientPhone: data.recipientPhone }
       );
     }
 
@@ -179,17 +182,17 @@ export class GiftCardService {
    */
   static async createGiftCardWithNotifications(data: GiftCardData): Promise<GiftCardCreationResult> {
     console.log('🎁 [GiftCardService] Starting gift card creation process...');
-    console.log('📋 [GiftCardService] Input data:', {
-      amount: data.amount,
+      console.log('📋 [GiftCardService] Input data:', {
+        amount: data.amount,
       recipientEmail: data.recipientEmail,
-      recipientName: data.recipientName,
-      senderName: data.senderName,
-      paymentIntentId: data.paymentIntentId,
-      inventoryId: data.inventoryId,
-      organizationId: data.organizationId,
-      hasPersonalMessage: !!data.personalMessage,
-      hasRecipientPhone: !!data.recipientPhone
-    });
+        recipientName: data.recipientName,
+        senderName: data.senderName,
+        paymentIntentId: data.paymentIntentId,
+        inventoryId: data.inventoryId,
+        organizationId: data.organizationId,
+        hasPersonalMessage: !!data.personalMessage,
+        hasRecipientPhone: !!data.recipientPhone
+      });
 
     try {
       // Validate input data

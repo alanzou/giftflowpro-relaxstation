@@ -16,7 +16,7 @@ async function getStripeInstance(organizationId?: string): Promise<Stripe> {
 export interface CheckoutSessionData {
    amount: number;
    recipientName: string;
-   recipientEmail: string;
+   recipientEmail?: string;
    recipientPhone?: string;
    senderName: string;
    senderEmail?: string;
@@ -68,14 +68,14 @@ export class PaymentService {
             cancel_url: cancelUrl,
             metadata: {
                recipientName: data.recipientName,
-               recipientEmail: data.recipientEmail,
+               recipientEmail: data.recipientEmail || '',
                recipientPhone: data.recipientPhone || '',
                senderName: data.senderName,
                personalMessage: data.personalMessage || '',
                amount: data.amount.toString(),
                inventoryId: data.inventoryId || '',
             },
-            customer_email: data.recipientEmail,
+            customer_email: data.recipientEmail ? data.recipientEmail : undefined,
          });
 
          if (!session.id || !session.url) {
@@ -108,7 +108,7 @@ export class PaymentService {
             amount: data.amount.toString(),
             status: data.status || 'pending',
             recipientName: data.recipientName,
-            recipientEmail: data.recipientEmail,
+            recipientEmail: data.recipientEmail || '',
             recipientPhone: data.recipientPhone || '',
             senderName: data.senderName,
             senderEmail: data.senderEmail || '',
@@ -144,7 +144,7 @@ export class PaymentService {
             success_url: successUrl,
             cancel_url: cancelUrl,
             metadata,
-            customer_email: data.recipientEmail,
+            customer_email: data.recipientEmail ? data.recipientEmail : undefined,
          });
 
          if (!session.id || !session.url) {

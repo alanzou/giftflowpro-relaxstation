@@ -34,26 +34,10 @@ export default function GiftCardPaymentPage() {
    const { state, dispatch } = useWorkflow();
    const router = useRouter();
    const { createCheckoutSession, isLoading, error } = useCheckout();
-   const [validationError, setValidationError] = useState<string | null>(null);
+   
    const [organizationName, setOrganizationName] = useState<string>('Gift Card Service');
 
-   // Redirect if previous steps not completed
-   useEffect(() => {
-      if (
-         !state.selectedCategory ||
-         !state.giftCardDesign ||
-         !state.recipientInfo ||
-         !state.senderInfo
-      ) {
-         router.push('/gift-card/categories');
-      }
-   }, [
-      state.selectedCategory,
-      state.giftCardDesign,
-      state.recipientInfo,
-      state.senderInfo,
-      router,
-   ]);
+   // Validation-based redirect removed per request to allow payment page access without enforcing previous steps
 
    // Load organization name from the API
    useEffect(() => {
@@ -73,15 +57,7 @@ export default function GiftCardPaymentPage() {
       return () => controller.abort();
    }, []);
 
-   // Don't render if redirecting
-   if (
-      !state.selectedCategory ||
-      !state.giftCardDesign ||
-      !state.recipientInfo ||
-      !state.senderInfo
-   ) {
-      return null;
-   }
+   // Always render payment page regardless of prior step completion
 
    const handleBack = () => {
       dispatch({ type: 'SET_STEP', payload: 3 });
@@ -89,49 +65,26 @@ export default function GiftCardPaymentPage() {
    };
 
    const handlePayment = async () => {
-      // Clear any previous validation errors
-      setValidationError(null);
-
-      // Validate required data before creating checkout session
-      if (!state.giftCardDesign || !state.recipientInfo || !state.senderInfo) {
-         setValidationError(
-            'Please complete all previous steps before proceeding to payment.'
-         );
-         return;
-      }
-
-      // Validate data meets API requirements
-      const amount = state.giftCardDesign.amount || 0;
-      const recipientName = state.recipientInfo.name?.trim() || '';
-      const recipientEmail = state.recipientInfo.email?.trim() || '';
-      const senderName = state.senderInfo.name?.trim() || '';
-
-      if (amount < 10 || amount > 500) {
-         setValidationError('Gift card amount must be between $10 and $500.');
-         return;
-      }
-
-      if (!recipientName || !recipientEmail || !senderName) {
-         setValidationError(
-            'Please ensure all required fields are completed in the previous steps.'
-         );
-         return;
-      }
+      // Proceed without page-level validation per request
+      const amount = state.giftCardDesign?.amount || 0;
+      const recipientName = state.recipientInfo?.name?.trim() || '';
+      const recipientEmailRaw = state.recipientInfo?.email?.trim();
+      const senderName = state.senderInfo?.name?.trim() || '';
 
       const checkoutData = {
          amount,
          recipientName,
-         recipientEmail,
-         recipientPhone: state.recipientInfo.phone || '',
+         recipientEmail: recipientEmailRaw ? recipientEmailRaw : undefined,
+         recipientPhone: state.recipientInfo?.phone?.trim() || undefined,
          senderName,
-         senderEmail: state.senderInfo.email || '',
-         senderPhone: state.senderInfo.phone || '',
-         sendCopyToSender: state.senderInfo.sendCopy || false,
-         personalMessage: state.giftCardDesign.message || '',
-         inventoryId: state.giftCardDesign.inventoryId,
+         senderEmail: state.senderInfo?.email?.trim() || undefined,
+         senderPhone: state.senderInfo?.phone?.trim() || undefined,
+         sendCopyToSender: state.senderInfo?.sendCopy || false,
+         personalMessage: state.giftCardDesign?.message || '',
+         inventoryId: state.giftCardDesign?.inventoryId,
       };
 
-      console.log('Creating checkout session with data:', checkoutData);
+      console.log('Creating checkout session with data (no page validation):', checkoutData);
 
       try {
          await createCheckoutSession(checkoutData);
@@ -139,13 +92,7 @@ export default function GiftCardPaymentPage() {
       } catch (error) {
          console.error('Failed to create checkout session:', error);
          console.error('Error details:', JSON.stringify(error, null, 2));
-
-         // Set a user-friendly error message if the hook error is not set
-         if (!error || Object.keys(error).length === 0) {
-            setValidationError(
-               'An unexpected error occurred. Please try again.'
-            );
-         }
+         // Hook handles error state; no additional page-level validation messaging
       }
    };
 
@@ -183,10 +130,10 @@ export default function GiftCardPaymentPage() {
             </div>
 
             <div className='max-w-2xl mx-auto space-y-6'>
-               {(error || validationError) && (
+               {error && (
                   <div className='p-4 bg-red-50 border border-red-200 rounded-lg'>
                      <p className='text-sm text-red-600'>
-                        {validationError || error}
+                        {error}
                      </p>
                   </div>
                )}
@@ -281,7 +228,7 @@ export default function GiftCardPaymentPage() {
 
                <Button
                   onClick={handlePayment}
-                  disabled={isLoading}
+                  disabled={isLoading || total <= 0}
                   className='w-full h-12 text-lg'
                   size='lg'
                >

@@ -4,13 +4,14 @@ import { apiRequest } from '@/lib/utils/form-error-handler';
 export interface CheckoutData {
    amount: number;
    recipientName: string;
-   recipientEmail: string;
+   recipientEmail?: string;
    recipientPhone?: string;
    senderName: string;
    senderEmail?: string;
    senderPhone?: string;
    sendCopyToSender?: boolean;
    personalMessage?: string;
+   inventoryId?: string;
 }
 
 export interface CheckoutResult {

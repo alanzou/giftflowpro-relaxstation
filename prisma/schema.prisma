@@ -43,7 +43,7 @@ model gift_card {
   amount           Decimal              @db.Decimal(10, 2)
   balance          Decimal              @db.Decimal(10, 2)
   recipientName    String               @map("recipient_name") @db.VarChar(255)
-  recipientEmail   String               @map("recipient_email") @db.VarChar(255)
+  recipientEmail   String?              @map("recipient_email") @db.VarChar(255)
   recipientPhone   String?              @map("recipient_phone") @db.VarChar(20)
   senderName       String               @map("sender_name") @db.VarChar(255)
   senderEmail      String?              @map("sender_email") @db.VarChar(255)
@@ -75,8 +75,7 @@ model gift_card {
 model Organization {
   id                     String         @id @default(cuid())
   name                   String         @db.VarChar(255)
-  email                  String         @unique @db.VarChar(255)  
-  address                String?        @db.VarChar(255)         
+  email                  String         @unique @db.VarChar(255)
   logo_url               String?        @db.VarChar(255)
   phone                  String?        @db.VarChar(20)
   sms_phone              String?        @db.VarChar(20)
@@ -84,6 +83,7 @@ model Organization {
   stripe_publishable_key String?        @db.VarChar(255)
   stripe_secret_key      String?        @db.VarChar(255)
   stripe_webhook_secret  String?        @db.VarChar(255)
+  address                String?        @db.VarChar(255)
   User                   User[]
   gift_cards             gift_card[]
   waiting_list           waiting_list[]

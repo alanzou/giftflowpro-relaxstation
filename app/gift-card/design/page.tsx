@@ -71,6 +71,16 @@ export default function GiftCardDesignPage() {
     fetchInventoryItems();
   }, [state.selectedCategory]);
 
+  // Auto-select the first design template by default once inventory loads
+  useEffect(() => {
+    // If a design is already selected (from context or user action), do nothing
+    if (selectedInventoryId) return;
+    // Select the first available item by default
+    if (inventoryItems.length > 0) {
+      setSelectedInventoryId(inventoryItems[0].id);
+    }
+  }, [inventoryItems, selectedInventoryId]);
+
   // Fetch organization name
   useEffect(() => {
     const fetchOrg = async () => {

@@ -59,49 +59,51 @@ export class NotificationService {
             throw ErrorHandler.createNotFoundError('Gift card', { giftCardId });
          }
 
-         // Prepare email data
-         const emailData: GiftCardEmailData = {
-            id: giftCard.id,
-            code: giftCard.code,
-            amount: Number(giftCard.amount),
-            recipientName: giftCard.recipientName,
-            recipientEmail: giftCard.recipientEmail,
-            senderName: giftCard.senderName,
-            personalMessage: giftCard.personalMessage || undefined,
-         };
-
-         // Send email notification with graceful degradation
-         try {
-            emailResult = await ServiceDegradation.withGracefulDegradation(
-               'SendGrid',
-               async () => await EmailService.sendEmailNotification(emailData),
-               async () => {
-                  // Fallback: Log for manual processing
-                  console.warn(
-                     'Email service unavailable, logging for manual processing:',
-                     {
-                        giftCardId,
-                        recipientEmail: giftCard.recipientEmail,
-                     }
-                  );
-                  return {
-                     success: false,
-                     error: 'Service unavailable - logged for manual processing',
-                  };
-               },
-               { timeout: 15000, retries: 2, fallbackOnError: true }
-            );
-
-            if (!emailResult.success) {
-               errors.push(`Email delivery failed: ${emailResult.error}`);
-            }
-         } catch (error) {
-            const appError = await ErrorHandler.handleError(error, {
-               service: 'email',
-               giftCardId,
+         // Send email notification only if email is provided
+         if (giftCard.recipientEmail) {
+            const emailData: GiftCardEmailData = {
+               id: giftCard.id,
+               code: giftCard.code,
+               amount: Number(giftCard.amount),
+               recipientName: giftCard.recipientName,
                recipientEmail: giftCard.recipientEmail,
-            });
-            errors.push(`Email service error: ${appError.message}`);
+               senderName: giftCard.senderName,
+               personalMessage: giftCard.personalMessage || undefined,
+            };
+
+            // Send email notification with graceful degradation
+            try {
+               emailResult = await ServiceDegradation.withGracefulDegradation(
+                  'SendGrid',
+                  async () => await EmailService.sendEmailNotification(emailData),
+                  async () => {
+                     // Fallback: Log for manual processing
+                     console.warn(
+                        'Email service unavailable, logging for manual processing:',
+                        {
+                           giftCardId,
+                           recipientEmail: giftCard.recipientEmail,
+                        }
+                     );
+                     return {
+                        success: false,
+                        error: 'Service unavailable - logged for manual processing',
+                     };
+                  },
+                  { timeout: 15000, retries: 2, fallbackOnError: true }
+               );
+
+               if (!emailResult.success) {
+                  errors.push(`Email delivery failed: ${emailResult.error}`);
+               }
+            } catch (error) {
+               const appError = await ErrorHandler.handleError(error, {
+                  service: 'email',
+                  giftCardId,
+                  recipientEmail: giftCard.recipientEmail,
+               });
+               errors.push(`Email service error: ${appError.message}`);
+            }
          }
 
          // Send SMS notification if phone number is provided
@@ -151,8 +153,11 @@ export class NotificationService {
          }
 
          // Determine overall success
+         const emailExpected = Boolean(giftCard.recipientEmail);
+         const smsExpected = Boolean(giftCard.recipientPhone);
          const success =
-            emailResult?.success === true && smsResult?.success !== false;
+            (emailExpected ? emailResult?.success === true : true) &&
+            (smsExpected ? smsResult?.success === true : true);
 
          return {
             emailResult,

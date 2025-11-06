@@ -199,27 +199,30 @@ async function handleCheckoutSessionCompleted(
       );
    }
 
-   // Validate required metadata fields
-   const requiredFields = [
-      'amount',
-      'recipientName',
-      'recipientEmail',
-      'senderName',
-   ];
+   // Validate required metadata fields (support phone-only flow)
+   const requiredFields = ['amount', 'recipientName', 'senderName'];
    const missingFields = requiredFields.filter((field) => !metadata[field]);
 
-   if (missingFields.length > 0) {
+   // Additionally require at least one contact method
+   const hasRecipientEmail = Boolean(metadata.recipientEmail);
+   const hasRecipientPhone = Boolean(metadata.recipientPhone);
+
+   if (missingFields.length > 0 || (!hasRecipientEmail && !hasRecipientPhone)) {
       console.error(
-         '❌ [StripeWebhook] Missing required metadata fields:',
-         missingFields
+         '❌ [StripeWebhook] Missing required metadata fields or contact method:',
+         {
+            missingFields,
+            hasRecipientEmail,
+            hasRecipientPhone,
+         }
       );
       throw new AppError(
-         'Missing required metadata fields',
+         'Missing required metadata fields or contact method',
          ErrorType.VALIDATION,
          ErrorSeverity.HIGH,
          400,
          true,
-         { sessionId: session.id, missingFields }
+         { sessionId: session.id, missingFields, hasRecipientEmail, hasRecipientPhone }
       );
    }
 
