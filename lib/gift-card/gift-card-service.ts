@@ -27,7 +27,8 @@ export interface GiftCardCreationResult {
     code: string;
     amount: number;
     recipientName: string;
-    recipientEmail: string;
+    // Optional: email is not required for phone-only flows
+    recipientEmail?: string;
     recipientPhone?: string;
     senderName: string;
     senderEmail?: string;
@@ -299,7 +300,7 @@ export class GiftCardService {
           code: giftCard.code,
           amount: Number(giftCard.amount),
           recipientName: giftCard.recipientName,
-          recipientEmail: giftCard.recipientEmail,
+          recipientEmail: giftCard.recipientEmail ?? undefined,
           recipientPhone: giftCard.recipientPhone || undefined,
           senderName: giftCard.senderName,
           senderEmail: giftCard.senderEmail || undefined,

@@ -247,6 +247,14 @@ export class NotificationService {
          let result: EmailResult | SMSResult;
 
          if (deliveryLog.deliveryType === 'email') {
+            // Guard: ensure email exists for email delivery retry
+            if (!giftCard.recipientEmail) {
+               return {
+                  success: false,
+                  error: 'No email address available for email retry',
+               };
+            }
+
             const emailData: GiftCardEmailData = {
                id: giftCard.id,
                code: giftCard.code,
