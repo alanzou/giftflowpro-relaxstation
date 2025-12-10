@@ -70,6 +70,9 @@ export default function GiftCardPaymentPage() {
       const recipientName = state.recipientInfo?.name?.trim() || '';
       const recipientEmailRaw = state.recipientInfo?.email?.trim();
       const senderName = state.senderInfo?.name?.trim() || '';
+      const sendScheduleTime = state.recipientInfo?.deliveryDate
+         ? new Date(state.recipientInfo.deliveryDate).toISOString()
+         : undefined;
 
       const checkoutData = {
          amount,
@@ -82,6 +85,7 @@ export default function GiftCardPaymentPage() {
          sendCopyToSender: state.senderInfo?.sendCopy || false,
          personalMessage: state.giftCardDesign?.message || '',
          inventoryId: state.giftCardDesign?.inventoryId,
+         sendScheduleTime,
       };
 
       console.log('Creating checkout session with data (no page validation):', checkoutData);

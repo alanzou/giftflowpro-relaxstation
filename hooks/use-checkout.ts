@@ -12,6 +12,7 @@ export interface CheckoutData {
    sendCopyToSender?: boolean;
    personalMessage?: string;
    inventoryId?: string;
+   sendScheduleTime?: string;
 }
 
 export interface CheckoutResult {

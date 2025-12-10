@@ -36,6 +36,11 @@ export default function GiftCardInformationPage() {
       state.recipientInfo?.deliveryMethods || ['sms']
    );
 
+   const [deliveryDate, setDeliveryDate] = useState(
+      state.recipientInfo?.deliveryDate || ''
+   );
+   const [sendNow, setSendNow] = useState(!state.recipientInfo?.deliveryDate);
+
    // Sender Information
    const [senderName, setSenderName] = useState(state.senderInfo?.name || '');
    const [senderEmail, setSenderEmail] = useState(
@@ -95,6 +100,7 @@ export default function GiftCardInformationPage() {
          email: recipientEmail.trim(),
          phone: recipientPhone.trim(),
          deliveryMethods,
+         deliveryDate: sendNow ? undefined : deliveryDate,
       };
 
       const senderInfo: SenderInfo = {
@@ -318,6 +324,44 @@ const isSenderValid = !!senderName.trim();
                   </CardContent>
                </Card>
             </div>
+
+            <Card className='mt-8'>
+               <CardHeader>
+                  <CardTitle>Send Schedule</CardTitle>
+               </CardHeader>
+               <CardContent className='space-y-4'>
+                  <div>
+                     <Label className='text-sm font-medium mb-3 block'>
+                        Send On:
+                     </Label>
+                     <div className='space-y-3'>
+                        <div className='flex items-center space-x-2'>
+                           <Checkbox
+                              id='send-now'
+                              checked={sendNow}
+                              onCheckedChange={(checked) =>
+                                 setSendNow(Boolean(checked))
+                              }
+                           />
+                           <Label htmlFor='send-now'>Send Now</Label>
+                        </div>
+                        {!sendNow && (
+                           <div>
+                              <Label htmlFor='send-schedule'>
+                                 Select Date & Time
+                              </Label>
+                              <Input
+                                 id='send-schedule'
+                                 type='datetime-local'
+                                 value={deliveryDate}
+                                 onChange={(e) => setDeliveryDate(e.target.value)}
+                              />
+                           </div>
+                        )}
+                     </div>
+                  </div>
+               </CardContent>
+            </Card>
 
             {/* Personal Message Preview */}
             {state.giftCardDesign.message && (
