@@ -1,3 +1,5 @@
+'use client';
+
 import {
    AlertTriangle,
    RefreshCw,
@@ -31,6 +33,8 @@ import {
    TooltipProvider,
    TooltipTrigger,
 } from '@/components/ui/tooltip';
+
+export const dynamic = 'force-dynamic';
 
 interface ErrorPageProps {
    searchParams: {
@@ -281,7 +285,7 @@ export default function ErrorPage({ searchParams }: ErrorPageProps) {
                                                 </p>
                                                 <p>
                                                    <strong>Page:</strong>{' '}
-                                                   {window.location.href}
+                                                   {typeof window !== 'undefined' ? window.location.href : ''}
                                                 </p>
                                              </div>
                                           </div>
