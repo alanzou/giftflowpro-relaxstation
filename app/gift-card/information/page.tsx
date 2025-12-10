@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 const workflowSteps = ['Category', 'Design', 'Information', 'Payment'];
 
@@ -335,24 +336,28 @@ const isSenderValid = !!senderName.trim();
                         Send On:
                      </Label>
                      <div className='space-y-3'>
-                        <div className='flex items-center space-x-2'>
-                           <Checkbox
-                              id='send-now'
-                              checked={sendNow}
-                              onCheckedChange={(checked) =>
-                                 setSendNow(Boolean(checked))
-                              }
-                           />
-                           <Label htmlFor='send-now'>Send Now</Label>
-                        </div>
+                        <RadioGroup
+                           value={sendNow ? 'now' : 'date'}
+                           onValueChange={(v) => setSendNow(v === 'now')}
+                           className='flex flex-col gap-3'
+                        >
+                           <div className='flex items-center space-x-2'>
+                              <RadioGroupItem id='send-now' value='now' />
+                              <Label htmlFor='send-now'>Send Now</Label>
+                           </div>
+                           <div className='flex items-center space-x-2'>
+                              <RadioGroupItem id='send-date' value='date' />
+                              <Label htmlFor='send-date'>Send Date</Label>
+                           </div>
+                        </RadioGroup>
                         {!sendNow && (
                            <div>
                               <Label htmlFor='send-schedule'>
-                                 Select Date & Time
+                                 Select Date
                               </Label>
                               <Input
                                  id='send-schedule'
-                                 type='datetime-local'
+                                 type='date'
                                  value={deliveryDate}
                                  onChange={(e) => setDeliveryDate(e.target.value)}
                               />
