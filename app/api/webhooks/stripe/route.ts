@@ -299,14 +299,22 @@ async function handleCheckoutSessionCompleted(
       );
 
       // Send notifications for pre-existing gift cards since they weren't sent during creation
-      console.log(
-         '📧 [StripeWebhook] Sending notifications for pre-existing gift card after payment success'
-      );
-
-      const notificationResult =
-         await NotificationService.sendGiftCardNotifications(
+      let notificationResult;
+      const isScheduled = Boolean(updatedGiftCard.sendScheduleTime);
+      if (isScheduled) {
+         console.log(
+            '⏳ [StripeWebhook] Gift card has sendScheduleTime; skipping notifications until scheduled time',
+            { sendScheduleTime: updatedGiftCard.sendScheduleTime?.toISOString() }
+         );
+         notificationResult = { success: true, errors: [] };
+      } else {
+         console.log(
+            '📧 [StripeWebhook] Sending notifications for pre-existing gift card after payment success'
+         );
+         notificationResult = await NotificationService.sendGiftCardNotifications(
             updatedGiftCard.id
          );
+      }
 
       console.log(
          '📊 [StripeWebhook] Notification result for pre-existing gift card:',

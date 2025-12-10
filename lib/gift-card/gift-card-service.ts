@@ -279,19 +279,27 @@ export class GiftCardService {
         createdAt: giftCard.createdAt
       });
 
-      // Send notifications
-      console.log('📧 [GiftCardService] Sending notifications for gift card:', giftCard.id);
+      // Send notifications unless scheduled for later
       let notificationResult: NotificationResult;
-      try {
-        notificationResult = await NotificationService.sendGiftCardNotifications(giftCard.id);
-        console.log('✅ [GiftCardService] Notifications sent successfully:', notificationResult);
-      } catch (error) {
-        // Log notification error but don't fail the gift card creation
-        console.error('❌ [GiftCardService] Failed to send notifications for gift card:', giftCard.id, error);
-        notificationResult = {
-          success: false,
-          errors: ['Failed to send notifications'],
-        };
+      if (giftCard.sendScheduleTime) {
+        console.log('⏳ [GiftCardService] Gift card scheduled; skipping notifications for now:', {
+          id: giftCard.id,
+          sendScheduleTime: giftCard.sendScheduleTime?.toISOString()
+        });
+        notificationResult = { success: true, errors: [] };
+      } else {
+        console.log('📧 [GiftCardService] Sending notifications for gift card:', giftCard.id);
+        try {
+          notificationResult = await NotificationService.sendGiftCardNotifications(giftCard.id);
+          console.log('✅ [GiftCardService] Notifications sent successfully:', notificationResult);
+        } catch (error) {
+          // Log notification error but don't fail the gift card creation
+          console.error('❌ [GiftCardService] Failed to send notifications for gift card:', giftCard.id, error);
+          notificationResult = {
+            success: false,
+            errors: ['Failed to send notifications'],
+          };
+        }
       }
 
       const result = {
