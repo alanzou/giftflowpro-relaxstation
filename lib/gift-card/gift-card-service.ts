@@ -17,6 +17,7 @@ export interface GiftCardData {
   organizationId?: string;
   giftCardCode?: string;
   sendScheduleTime?: Date;
+  deliveryTime?: string;
   expiresAt?: Date;
   giftCardUrl?: string;
 }
@@ -229,6 +230,7 @@ export class GiftCardService {
         inventory_id: data.inventoryId,
         organizationId: orgId,
         sendScheduleTime: data.sendScheduleTime,
+        deliveryTime: data.deliveryTime,
         expiresAt: data.expiresAt,
         giftCardUrl: data.giftCardUrl,
       };

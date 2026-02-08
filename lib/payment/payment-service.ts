@@ -108,11 +108,7 @@ export class PaymentService {
             amount: data.amount.toString(),
             status: data.status || 'pending',
             recipientName: data.recipientName,
-            recipientEmail: data.recipientEmail || '',
-            recipientPhone: data.recipientPhone || '',
             senderName: data.senderName,
-            senderEmail: data.senderEmail || '',
-            senderPhone: data.senderPhone || '',
             personalMessage: data.personalMessage || '',
             inventoryId: data.inventoryId || '',
             organizationId: data.organizationId || '',
@@ -120,6 +116,13 @@ export class PaymentService {
             expiresAt: data.expiresAt || '',
             giftCardUrl: data.giftCardUrl || '',
          };
+
+         // Only include contact fields if they have actual values
+         // Empty strings cause Boolean('') === false in webhook validation
+         if (data.recipientEmail) metadata.recipientEmail = data.recipientEmail;
+         if (data.recipientPhone) metadata.recipientPhone = data.recipientPhone;
+         if (data.senderEmail) metadata.senderEmail = data.senderEmail;
+         if (data.senderPhone) metadata.senderPhone = data.senderPhone;
 
          if (giftCardId) {
             metadata.giftCardId = giftCardId;

@@ -207,7 +207,9 @@ async function handleCheckoutSessionCompleted(
    const hasRecipientEmail = Boolean(metadata.recipientEmail);
    const hasRecipientPhone = Boolean(metadata.recipientPhone);
 
-   if (missingFields.length > 0 || (!hasRecipientEmail && !hasRecipientPhone)) {
+   // Skip contact method check when gift card is pre-created (contact info is in DB)
+   const hasGiftCardId = Boolean(metadata.giftCardId);
+   if (missingFields.length > 0 || (!hasGiftCardId && !hasRecipientEmail && !hasRecipientPhone)) {
       console.error(
          '❌ [StripeWebhook] Missing required metadata fields or contact method:',
          {

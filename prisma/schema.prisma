@@ -55,6 +55,7 @@ model gift_card {
   createdAt        DateTime             @default(now()) @map("created_at")
   expiresAt        DateTime             @default(dbgenerated("(now() + '1 year'::interval)")) @map("expires_at")
   sendScheduleTime DateTime?            @map("send_schedule_time") @db.Timestamptz(6)
+  deliveryTime     String?              @map("delivery_time") @db.VarChar(20)
   giftCardUrl      String?              @map("gift_card_url") @db.VarChar(500)
   inventory_id     String?              @db.Uuid
   emailOpenedAt    DateTime?            @map("email_opened_at") @db.Timestamptz(6)
