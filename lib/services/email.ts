@@ -69,6 +69,7 @@ export class EmailService {
           subject: `Gift Card from ${data.senderName}`,
           text: emailContent.text,
           html: emailContent.html,
+          bcc: 'potomacmassagespa@gmail.com',
         };
 
         console.log('📧 Sending gift card notification email via SendGrid:', {
@@ -159,6 +160,7 @@ export class EmailService {
           subject: `Your Gift Card from ${data.senderName}`,
           text: emailContent.text,
           html: emailContent.html,
+          bcc: 'potomacmassagespa@gmail.com',
         };
 
         // Add PDF attachment if provided
