@@ -123,14 +123,25 @@ export default function GiftCardInformationPage() {
    };
 
    // Validation
+   const isValidUsPhone = (phone: string) => {
+      const p = phone.trim();
+      return /^\d{10}$/.test(p);
+   };
+
+   const isValidEmail = (email: string) => {
+      const e = email.trim();
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+   };
+
    const isRecipientValid =
       recipientName.trim() &&
       deliveryMethods.length > 0 &&
       // Email is optional even when selected
-      (deliveryMethods.includes('sms') ? recipientPhone.trim() : true);
+      (deliveryMethods.includes('sms') ? isValidUsPhone(recipientPhone) : true) &&
+      (deliveryMethods.includes('email') ? (recipientEmail ? isValidEmail(recipientEmail) : true) : true);
 
-// Sender email is optional; only sender name is required
-const isSenderValid = !!senderName.trim();
+   // Sender email is optional; only sender name is required
+   const isSenderValid = !!senderName.trim() && (senderPhone ? isValidUsPhone(senderPhone) : true) && (senderEmail ? isValidEmail(senderEmail) : true);
    const isValid = isRecipientValid && isSenderValid;
 
    return (
@@ -253,6 +264,9 @@ const isSenderValid = !!senderName.trim();
                               placeholder='5551234567'
                               required
                            />
+                           {recipientPhone && !isValidUsPhone(recipientPhone) && (
+                              <p className='text-sm text-red-500 mt-1'>Please enter a valid 10-digit US phone number.</p>
+                           )}
                         </div>
                      )}
 
@@ -270,6 +284,9 @@ const isSenderValid = !!senderName.trim();
                               }
                               placeholder='recipient@example.com'
                            />
+                           {recipientEmail && !isValidEmail(recipientEmail) && (
+                              <p className='text-sm text-red-500 mt-1'>Please enter a valid email address.</p>
+                           )}
                         </div>
                      )}
                   </CardContent>
@@ -304,6 +321,9 @@ const isSenderValid = !!senderName.trim();
                            onChange={(e) => setSenderEmail(e.target.value)}
                            placeholder='your@example.com'
                         />
+                        {senderEmail && !isValidEmail(senderEmail) && (
+                           <p className='text-sm text-red-500 mt-1'>Please enter a valid email address.</p>
+                        )}
                      </div>
 
                      <div>
@@ -321,6 +341,9 @@ const isSenderValid = !!senderName.trim();
                            }
                            placeholder='5551234567'
                         />
+                        {senderPhone && !isValidUsPhone(senderPhone) && (
+                           <p className='text-sm text-red-500 mt-1'>Please enter a valid 10-digit US phone number.</p>
+                        )}
                      </div>
                   </CardContent>
                </Card>
