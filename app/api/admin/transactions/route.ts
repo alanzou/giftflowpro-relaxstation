@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { PrismaClient } from '@/lib/generated/prisma';
 import type { Prisma, DeliveryStatus } from '@/lib/generated/prisma';
+import { requireOrganizationId } from '@/lib/config/organization';
 import { withGET, createSuccessResponse } from '@/lib/utils/api-middleware';
 
 const prisma = new PrismaClient();
@@ -33,7 +34,8 @@ async function handleGET(request: NextRequest) {
       }
 
       // Build where clause for gift card search
-      const giftCardWhere: Prisma.gift_cardWhereInput = {};
+      const ownCards = { organizationId: requireOrganizationId() };
+      const giftCardWhere: Prisma.gift_cardWhereInput = { ...ownCards };
 
       if (search) {
          giftCardWhere.OR = [
@@ -52,10 +54,7 @@ async function handleGET(request: NextRequest) {
          };
       }
 
-      // Combine where clauses
-      if (Object.keys(giftCardWhere).length > 0) {
-         where.giftCard = giftCardWhere;
-      }
+      where.giftCard = giftCardWhere;
 
       // Fetch transactions with related data
       const transactions = await prisma.transaction.findMany({
@@ -78,29 +77,23 @@ async function handleGET(request: NextRequest) {
       });
 
       // Calculate metrics
-      const totalTransactions = await prisma.transaction.count();
+      const totalTransactions = await prisma.transaction.count({
+         where: { giftCard: ownCards },
+      });
 
       const totalSalesResult = await prisma.transaction.aggregate({
-         where: { status: 'succeeded' },
+         where: { status: 'succeeded', giftCard: ownCards },
          _sum: {
             amount: true,
          },
       });
 
-      const deliveryMetrics = await prisma.deliveryLog.groupBy({
-         by: ['status'],
-         _count: {
-            status: true,
-         },
+      const successfulDeliveries = await prisma.deliveryLog.count({
+         where: { status: 'sent', giftCard: ownCards },
       });
-
-      const successfulDeliveries = deliveryMetrics
-         .filter((metric) => metric.status === 'sent')
-         .reduce((sum, metric) => sum + metric._count.status, 0);
-
-      const failedDeliveries = deliveryMetrics
-         .filter((metric) => metric.status === 'failed')
-         .reduce((sum, metric) => sum + metric._count.status, 0);
+      const failedDeliveries = await prisma.deliveryLog.count({
+         where: { status: 'failed', giftCard: ownCards },
+      });
 
       const metrics = {
          totalSales: Number(totalSalesResult._sum.amount || 0),
@@ -153,6 +146,7 @@ async function handleGET(request: NextRequest) {
 }
 
 export const GET = withGET(handleGET, {
+   requireAuth: true,
    rateLimit: {
       requests: 100,
       windowMs: 60000, // 100 requests per minute

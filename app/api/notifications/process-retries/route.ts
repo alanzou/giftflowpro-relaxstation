@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { NotificationService } from '../../../../lib/services/notification';
 
+function isAuthorized(request: NextRequest): boolean {
+   const token = process.env.RETRY_PROCESS_TOKEN;
+   return Boolean(token) && request.headers.get('authorization') === `Bearer ${token}`;
+}
+
 export async function POST(request: NextRequest) {
    try {
-      // Optional: Add authentication/authorization here
-      // For example, check for a secret token or API key
-      const authHeader = request.headers.get('authorization');
-      const expectedToken = process.env.RETRY_PROCESS_TOKEN;
-
-      if (expectedToken && authHeader !== `Bearer ${expectedToken}`) {
+      if (!isAuthorized(request)) {
          return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       }
 
@@ -27,8 +27,12 @@ export async function POST(request: NextRequest) {
    }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
    try {
+      if (!isAuthorized(request)) {
+         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+
       // Get failed deliveries that need retry
       const failedDeliveries = await NotificationService.getFailedDeliveries(
          20

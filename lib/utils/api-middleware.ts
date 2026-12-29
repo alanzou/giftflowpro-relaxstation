@@ -4,6 +4,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import {
    ErrorHandler,
@@ -32,6 +33,7 @@ export type ApiHandler = (
 
 // Middleware options
 export interface MiddlewareOptions {
+   /** Requires HTTP Basic sign-in with ADMIN_PASSWORD. Any username works. */
    requireAuth?: boolean;
    rateLimit?: {
       requests: number;
@@ -78,6 +80,13 @@ export function withApiMiddleware(
          // Apply rate limiting if configured
          if (options.rateLimit) {
             await applyRateLimit(context, options.rateLimit);
+         }
+
+         if (options.requireAuth && !isAdmin(request)) {
+            return new NextResponse('Sign in required', {
+               status: 401,
+               headers: { 'WWW-Authenticate': 'Basic realm="Gift card admin", charset="UTF-8"' },
+            });
          }
 
          // Apply request validation if configured
@@ -132,6 +141,21 @@ export const withPUT = (handler: ApiHandler, options?: MiddlewareOptions) =>
 
 export const withDELETE = (handler: ApiHandler, options?: MiddlewareOptions) =>
    withApiMiddleware(handler, { ...options });
+
+function isAdmin(request: NextRequest): boolean {
+   const password = process.env.ADMIN_PASSWORD;
+   if (!password) {
+      console.error('ADMIN_PASSWORD is not configured, so admin access is refused');
+      return false;
+   }
+   const [scheme, encoded] = (request.headers.get('authorization') ?? '').split(' ');
+   if (scheme.toLowerCase() !== 'basic' || !encoded) return false;
+   const credentials = Buffer.from(encoded, 'base64').toString('utf8');
+   const separator = credentials.indexOf(':');
+   if (separator < 0) return false;
+   const digest = (value: string) => createHash('sha256').update(value).digest();
+   return timingSafeEqual(digest(credentials.slice(separator + 1)), digest(password));
+}
 
 /**
  * Apply rate limiting

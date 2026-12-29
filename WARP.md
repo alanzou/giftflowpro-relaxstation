@@ -153,6 +153,9 @@ Required environment variables:
 - Stripe keys for payment processing
 - SendGrid API key for email delivery
 - Twilio credentials for SMS delivery
+- `ORGANIZATION_ID` - This business. The database is shared, so every card query must filter by it
+- `ADMIN_PASSWORD` - Sign-in for `/admin`. Without it the admin data is refused
+- `RETRY_PROCESS_TOKEN` - Bearer token for `/api/notifications/process-retries`
 
 ### Cloud Storage
 - Cloud storage bucket name: **teetimewiz**

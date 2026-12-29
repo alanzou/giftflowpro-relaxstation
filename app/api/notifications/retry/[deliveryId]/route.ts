@@ -16,9 +16,9 @@ import {
 } from '@/lib/utils/error-handler';
 
 interface RouteParams {
-   params: {
+   params: Promise<{
       deliveryId: string;
-   };
+   }>;
 }
 
 async function handlePOST(
@@ -26,7 +26,7 @@ async function handlePOST(
    context: any,
    { params }: RouteParams
 ) {
-   const { deliveryId } = params;
+   const { deliveryId } = await params;
 
    // Validate delivery ID format
    if (
@@ -81,6 +81,7 @@ async function handlePOST(
 }
 
 export const POST = withPOST(handlePOST, {
+   requireAuth: true,
    rateLimit: {
       requests: 5,
       windowMs: 60000, // 5 retries per minute per IP

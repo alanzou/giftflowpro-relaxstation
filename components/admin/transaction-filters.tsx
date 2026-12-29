@@ -61,14 +61,14 @@ export function TransactionFilters({
                   Transaction Status
                </label>
                <Select
-                  value={localFilters.status || ''}
-                  onValueChange={(value) => updateFilter('status', value)}
+                  value={localFilters.status || 'all'}
+                  onValueChange={(value) => updateFilter('status', value === 'all' ? '' : value)}
                >
                   <SelectTrigger>
                      <SelectValue placeholder='All statuses' />
                   </SelectTrigger>
                   <SelectContent>
-                     <SelectItem value=''>All statuses</SelectItem>
+                     <SelectItem value='all'>All statuses</SelectItem>
                      <SelectItem value='pending'>Pending</SelectItem>
                      <SelectItem value='succeeded'>Succeeded</SelectItem>
                      <SelectItem value='failed'>Failed</SelectItem>
@@ -82,16 +82,16 @@ export function TransactionFilters({
                   Delivery Status
                </label>
                <Select
-                  value={localFilters.deliveryStatus || ''}
+                  value={localFilters.deliveryStatus || 'all'}
                   onValueChange={(value) =>
-                     updateFilter('deliveryStatus', value)
+                     updateFilter('deliveryStatus', value === 'all' ? '' : value)
                   }
                >
                   <SelectTrigger>
                      <SelectValue placeholder='All delivery statuses' />
                   </SelectTrigger>
                   <SelectContent>
-                     <SelectItem value=''>All delivery statuses</SelectItem>
+                     <SelectItem value='all'>All delivery statuses</SelectItem>
                      <SelectItem value='sent'>Sent</SelectItem>
                      <SelectItem value='failed'>Failed</SelectItem>
                      <SelectItem value='pending'>Pending</SelectItem>

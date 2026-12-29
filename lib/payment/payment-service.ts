@@ -168,22 +168,6 @@ export class PaymentService {
    }
 
    /**
-    * Retrieves a checkout session by ID
-    */
-   static async getCheckoutSession(
-      sessionId: string,
-      organizationId?: string
-   ): Promise<Stripe.Checkout.Session> {
-      try {
-         const stripe = await getStripeInstance(organizationId);
-         return await stripe.checkout.sessions.retrieve(sessionId);
-      } catch (error) {
-         console.error('Error retrieving checkout session:', error);
-         throw new Error('Failed to retrieve payment session');
-      }
-   }
-
-   /**
     * Updates metadata on an existing Stripe Checkout session
     */
    static async updateCheckoutSessionMetadata(

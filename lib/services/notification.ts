@@ -8,6 +8,7 @@ import {
    ErrorSeverity,
    AppError,
 } from '../utils/error-handler';
+import { requireOrganizationId } from '../config/organization';
 
 export interface NotificationResult {
    emailResult?: EmailResult;
@@ -186,12 +187,17 @@ export class NotificationService {
     */
    static async retryFailedDelivery(deliveryId: string): Promise<RetryResult> {
       try {
+         const organizationId = requireOrganizationId();
+
          // Fetch delivery log with error handling
          const deliveryLog = await ServiceDegradation.withGracefulDegradation(
             'Database',
             async () => {
                return await prisma.deliveryLog.findUnique({
-                  where: { id: deliveryId },
+                  where: {
+                     id: deliveryId,
+                     giftCard: { organizationId },
+                  },
                   include: {
                      giftCard: {
                         include: {
@@ -330,6 +336,7 @@ export class NotificationService {
    static async getFailedDeliveries(limit: number = 50) {
       return await prisma.deliveryLog.findMany({
          where: {
+            giftCard: { organizationId: requireOrganizationId() },
             status: 'failed',
             attemptCount: {
                lt: 3, // Only get deliveries that haven't exceeded max retries
