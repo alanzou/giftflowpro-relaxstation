@@ -223,7 +223,15 @@ export class NotificationService {
             });
          }
 
-         if (deliveryLog.status === 'sent') {
+         // Each attempt has its own row, so a failed row can belong to a card that was sent on a later try.
+         const sentCount = await prisma.deliveryLog.count({
+            where: {
+               giftCardId: deliveryLog.giftCardId,
+               deliveryType: deliveryLog.deliveryType,
+               status: 'sent',
+            },
+         });
+         if (sentCount > 0) {
             return {
                success: false,
                error: 'Delivery already successful',
@@ -338,6 +346,13 @@ export class NotificationService {
          where: {
             giftCard: { organizationId: requireOrganizationId() },
             status: 'failed',
+            // Skip cards a later attempt delivered, or their old rows would fill every batch.
+            OR: (['email', 'sms'] as const).map((deliveryType) => ({
+               deliveryType,
+               giftCard: {
+                  deliveryLogs: { none: { deliveryType, status: 'sent' as const } },
+               },
+            })),
             attemptCount: {
                lt: 3, // Only get deliveries that haven't exceeded max retries
             },
